@@ -5,6 +5,7 @@ import {
   DEFAULT_STATUS,
   DUE_DATE_PATTERN,
   PRIORITIES,
+  STATUS_LABELS,
   STATUSES,
 } from "./tasks.constants.js";
 import * as repository from "./tasks.repository.js";
@@ -44,16 +45,57 @@ function validate(body) {
   return { title, description, status, priority, dueDate };
 }
 
+function historyEntry(action, detail = "", actor = "sistema") {
+  return {
+    id: randomUUID(),
+    action,
+    detail,
+    actor,
+    at: new Date().toISOString(),
+  };
+}
+
+function diffHistory(before, after, actor) {
+  const entries = [];
+  if (before.title !== after.title) {
+    entries.push(historyEntry("edición", `Título: "${before.title}" → "${after.title}"`, actor));
+  }
+  if (before.description !== after.description) {
+    entries.push(historyEntry("edición", "Descripción actualizada.", actor));
+  }
+  if (before.status !== after.status) {
+    entries.push(
+      historyEntry(
+        "cambio de estado",
+        `${STATUS_LABELS[before.status] || before.status} → ${STATUS_LABELS[after.status] || after.status}`,
+        actor
+      )
+    );
+  }
+  if (before.priority !== after.priority) {
+    entries.push(historyEntry("edición", `Prioridad: ${before.priority} → ${after.priority}`, actor));
+  }
+  if (before.dueDate !== after.dueDate) {
+    entries.push(historyEntry("edición", `Fecha límite: ${before.dueDate || "sin fecha"} → ${after.dueDate || "sin fecha"}`, actor));
+  }
+  if (entries.length === 0) {
+    entries.push(historyEntry("edición", "Tarea guardada sin cambios visibles.", actor));
+  }
+  return entries;
+}
+
 export function list() {
   return repository.findAll();
 }
 
 export function create(body, actor = "sistema") {
   const now = new Date().toISOString();
+  const task = validate(body);
   return repository.insert({
     id: randomUUID(),
-    ...validate(body),
+    ...task,
     comments: [],
+    history: [historyEntry("creación", `Tarea creada: ${task.title}`, actor)],
     createdAt: now,
     updatedAt: now,
   });
@@ -62,10 +104,12 @@ export function create(body, actor = "sistema") {
 export function update(id, body, actor = "sistema") {
   const existing = repository.findById(id);
   if (!existing) throw new HttpError(404, "Tarea no encontrada.");
+  const next = validate(body);
 
   return repository.replace(id, {
     ...existing,
-    ...validate(body),
+    ...next,
+    history: [...(existing.history || []), ...diffHistory(existing, next, actor)],
     updatedAt: new Date().toISOString(),
   });
 }
@@ -93,6 +137,11 @@ export function addComment(id, body, actor = "sistema") {
   return repository.replace(id, {
     ...existing,
     comments: [...(existing.comments || []), comment],
+    history: [
+      ...(existing.history || []),
+      historyEntry("comentario", `Comentario agregado por ${actor}.`, actor),
+    ],
     updatedAt: new Date().toISOString(),
   });
 }
+

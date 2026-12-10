@@ -5,7 +5,6 @@ const router = Router();
 
 router.get("/", controller.list);
 router.post("/", controller.create);
-router.post("/:id/comments", controller.addComment);
 router.put("/:id", controller.update);
 router.delete("/:id", controller.remove);
 

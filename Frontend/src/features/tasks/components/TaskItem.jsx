@@ -12,6 +12,7 @@ export default function TaskItem({ task, onEdit, onDelete, onComment }) {
   const [sending, setSending] = useState(false);
   const overdue = isOverdue(task);
   const comments = task.comments || [];
+  const history = [...(task.history || [])].reverse().slice(0, 8);
 
   async function handleComment(event) {
     event.preventDefault();
@@ -83,13 +84,43 @@ export default function TaskItem({ task, onEdit, onDelete, onComment }) {
                 </ul>
               )}
             </div>
+
+            <div className="task-subsection">
+              <p className="task-subtitle">Historial reciente</p>
+              {history.length === 0 ? (
+                <p className="task-empty">Sin historial.</p>
+              ) : (
+                <ul className="task-mini-list">
+                  {history.map((item) => (
+                    <li key={item.id}>
+                      <strong>{item.action}:</strong> {item.detail}
+                      <span className="task-mini-meta"> · {item.actor} · {formatDate(item.at)}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
           </div>
         )}
       </div>
 
       <div className="task-actions">
-        <button className="btn btn-small" type="button" onClick={() => onEdit(task)} aria-label={`Editar ${task.title}`}>Editar</button>
-        <button className="btn btn-small btn-danger" type="button" onClick={() => onDelete(task)} aria-label={`Eliminar ${task.title}`}>Eliminar</button>
+        <button
+          className="btn btn-small"
+          type="button"
+          onClick={() => onEdit(task)}
+          aria-label={`Editar ${task.title}`}
+        >
+          Editar
+        </button>
+        <button
+          className="btn btn-small btn-danger"
+          type="button"
+          onClick={() => onDelete(task)}
+          aria-label={`Eliminar ${task.title}`}
+        >
+          Eliminar
+        </button>
       </div>
     </li>
   );
