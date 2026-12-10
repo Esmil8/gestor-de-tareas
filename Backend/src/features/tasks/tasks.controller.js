@@ -24,3 +24,10 @@ export function remove(req, res) {
 export function addComment(req, res) {
   res.status(201).json(service.addComment(req.params.id, req.body, actor(req)));
 }
+
+export function exportCsv(_req, res) {
+  const csv = service.exportCsv();
+  res.setHeader("Content-Type", "text/csv; charset=utf-8");
+  res.setHeader("Content-Disposition", 'attachment; filename="tareas.csv"');
+  res.send(csv);
+}

@@ -84,6 +84,12 @@ function diffHistory(before, after, actor) {
   return entries;
 }
 
+function escapeCsv(value) {
+  const text = String(value ?? "");
+  if (/[",\n]/.test(text)) return `"${text.replace(/"/g, '""')}"`;
+  return text;
+}
+
 export function list() {
   return repository.findAll();
 }
@@ -145,3 +151,18 @@ export function addComment(id, body, actor = "sistema") {
   });
 }
 
+export function exportCsv() {
+  const header = ["id", "title", "description", "status", "priority", "dueDate", "commentsCount", "createdAt", "updatedAt"];
+  const rows = repository.findAll().map((task) => [
+    task.id,
+    task.title,
+    task.description,
+    task.status,
+    task.priority,
+    task.dueDate,
+    (task.comments || []).length,
+    task.createdAt,
+    task.updatedAt,
+  ]);
+  return [header, ...rows].map((row) => row.map(escapeCsv).join(",")).join("\n");
+}
