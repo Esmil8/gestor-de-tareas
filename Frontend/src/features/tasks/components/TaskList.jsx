@@ -1,6 +1,6 @@
 import TaskItem from "./TaskItem.jsx";
 
-export default function TaskList({ tasks, onEdit, onDelete }) {
+export default function TaskList({ tasks, onEdit, onDelete, onComment }) {
   if (tasks.length === 0) {
     return <p className="empty-state">No hay tareas para mostrar.</p>;
   }
@@ -13,6 +13,7 @@ export default function TaskList({ tasks, onEdit, onDelete }) {
           task={task}
           onEdit={onEdit}
           onDelete={onDelete}
+          onComment={onComment}
         />
       ))}
     </ul>

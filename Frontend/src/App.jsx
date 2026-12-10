@@ -6,8 +6,10 @@ import TaskForm from "./features/tasks/components/TaskForm.jsx";
 import TaskList from "./features/tasks/components/TaskList.jsx";
 import { isOverdue } from "./features/tasks/task-utils.js";
 import {
+  addTaskComment,
   createTask,
   deleteTask,
+  exportTasksCsv,
   getTasks,
   updateTask,
 } from "./features/tasks/tasks.api.js";
@@ -301,6 +303,35 @@ export default function App() {
     }
   }
 
+  async function handleComment(task, text) {
+    try {
+      const list = await toast.promise(
+        addTaskComment(task.id, text).then(() => getTasks()),
+        {
+          loading: "Guardando comentario...",
+          success: "Comentario agregado.",
+          error: (err) => err.message || "No se pudo agregar el comentario.",
+        }
+      );
+      setTasks(list);
+      return true;
+    } catch (err) {
+      if (err?.status === 401) setUser(null);
+      return false;
+    }
+  }
+
+  async function handleExport() {
+    try {
+      await toast.promise(exportTasksCsv(), {
+        loading: "Exportando tareas...",
+        success: "CSV descargado.",
+        error: (err) => err.message || "No se pudo exportar.",
+      });
+    } catch {
+    }
+  }
+
   if (sessionLoading) {
     return (
       <div className="auth-loading">
@@ -376,7 +407,12 @@ export default function App() {
             <h1>Panel de tareas</h1>
             <p>Organiza prioridades, plazos y avance en un solo lugar.</p>
           </div>
-          <span className="topbar-date">{todayLabel}</span>
+          <div className="topbar-actions">
+            <span className="topbar-date">{todayLabel}</span>
+            <button className="btn btn-small" type="button" onClick={handleExport}>
+              Exportar CSV
+            </button>
+          </div>
         </header>
 
         <main className="content">
@@ -428,6 +464,7 @@ export default function App() {
                 tasks={visibleTasks}
                 onEdit={setEditingTask}
                 onDelete={handleDelete}
+                onComment={handleComment}
               />
             )}
           </section>

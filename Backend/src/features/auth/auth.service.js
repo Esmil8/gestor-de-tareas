@@ -60,6 +60,8 @@ export function verifyCredentials(username, password) {
 }
 
 export function createSession(username) {
+  const user = findUser(username);
+  if (!user) return null;
   const expiresAt = Date.now() + SESSION_HOURS * 60 * 60 * 1000;
   const payload = Buffer.from(
     JSON.stringify({ user: username, expiresAt })

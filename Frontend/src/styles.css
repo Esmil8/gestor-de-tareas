@@ -236,6 +236,13 @@ body {
   white-space: nowrap;
 }
 
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
 .content {
   width: min(920px, 100% - 3rem);
   margin: 0 auto;
@@ -924,3 +931,16 @@ textarea[aria-invalid="true"] {
     transition: none;
   }
 }
+
+.task-open { width:100%; display:flex; justify-content:space-between; gap:12px; align-items:flex-start; background:none; border:0; padding:0; margin:0; text-align:left; cursor:pointer; }
+.task-open-main { min-width:0; flex:1; }
+.task-open-hint { font-size:.76rem; font-weight:700; color:#51607a; background:#f4f7fb; border:1px solid #e3e8f0; border-radius:999px; padding:6px 10px; white-space:nowrap; }
+.task-card--open { border-color:#c9d8ff; box-shadow:0 8px 24px rgba(47,95,224,.08); }
+.task-details-body { margin-top: 12px; padding-top: 12px; border-top: 1px solid #eef1f5; display: grid; gap: 10px; }
+.comment-form { display: flex; gap: 8px; }
+.comment-form input { flex: 1; min-width: 0; padding: 9px 10px; border: 1px solid #d8e0ea; border-radius: 8px; font: inherit; font-size: 0.85rem; }
+.comment-form input:focus { outline: 2px solid #c9d8ff; border-color: #9cb7f5; }
+.task-subtitle { margin: 0 0 6px; font-size: 0.78rem; font-weight: 700; color: #465269; text-transform: uppercase; letter-spacing: .04em; }
+.task-empty { margin: 0; font-size: 0.82rem; color: #7b8799; }
+.task-mini-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; font-size: 0.83rem; color: #344258; }
+.task-mini-meta { color: #7b8799; font-size: 0.76rem; }
