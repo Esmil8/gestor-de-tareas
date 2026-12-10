@@ -6,6 +6,7 @@ import TaskForm from "./features/tasks/components/TaskForm.jsx";
 import TaskList from "./features/tasks/components/TaskList.jsx";
 import { isOverdue } from "./features/tasks/task-utils.js";
 import {
+  addTaskComment,
   createTask,
   deleteTask,
   getTasks,
@@ -298,6 +299,24 @@ export default function App() {
       setActiveView("todas");
     } catch {
       return;
+    }
+  }
+
+  async function handleComment(task, text) {
+    try {
+      const list = await toast.promise(
+        addTaskComment(task.id, text).then(() => getTasks()),
+        {
+          loading: "Guardando comentario...",
+          success: "Comentario agregado.",
+          error: (err) => err.message || "No se pudo agregar el comentario.",
+        }
+      );
+      setTasks(list);
+      return true;
+    } catch (err) {
+      if (err?.status === 401) setUser(null);
+      return false;
     }
   }
 

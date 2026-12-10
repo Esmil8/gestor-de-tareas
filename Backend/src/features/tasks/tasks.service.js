@@ -48,17 +48,18 @@ export function list() {
   return repository.findAll();
 }
 
-export function create(body) {
+export function create(body, actor = "sistema") {
   const now = new Date().toISOString();
   return repository.insert({
     id: randomUUID(),
     ...validate(body),
+    comments: [],
     createdAt: now,
     updatedAt: now,
   });
 }
 
-export function update(id, body) {
+export function update(id, body, actor = "sistema") {
   const existing = repository.findById(id);
   if (!existing) throw new HttpError(404, "Tarea no encontrada.");
 
@@ -73,4 +74,25 @@ export function remove(id) {
   if (!repository.remove(id)) {
     throw new HttpError(404, "Tarea no encontrada.");
   }
+}
+
+export function addComment(id, body, actor = "sistema") {
+  const existing = repository.findById(id);
+  if (!existing) throw new HttpError(404, "Tarea no encontrada.");
+  const text = typeof body?.text === "string" ? body.text.trim() : "";
+  if (!text) throw new HttpError(400, "El comentario es obligatorio.");
+  if (text.length > 500) throw new HttpError(400, "El comentario supera los 500 caracteres.");
+
+  const comment = {
+    id: randomUUID(),
+    text,
+    author: actor,
+    createdAt: new Date().toISOString(),
+  };
+
+  return repository.replace(id, {
+    ...existing,
+    comments: [...(existing.comments || []), comment],
+    updatedAt: new Date().toISOString(),
+  });
 }

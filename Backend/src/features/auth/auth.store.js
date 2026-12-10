@@ -13,7 +13,9 @@ export function hashPassword(password) {
 
 function seedUsers() {
   const users = store.read();
-  if (users.length > 0) return users;
+  if (users.length > 0) {
+    return users;
+  }
 
   const seeded = [
     {
@@ -38,7 +40,10 @@ export function findUser(username) {
 
 export function addUser(record) {
   const users = seedUsers();
-  const user = { ...record, createdAt: new Date().toISOString() };
+  const user = {
+    ...record,
+    createdAt: new Date().toISOString(),
+  };
   users.push(user);
   store.write(users);
   return user;

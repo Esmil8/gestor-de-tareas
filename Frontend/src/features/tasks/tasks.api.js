@@ -38,3 +38,10 @@ export function updateTask(id, task) {
 export function deleteTask(id) {
   return request(`/${id}`, { method: "DELETE" });
 }
+
+export function addTaskComment(id, text) {
+  return request(`/${id}/comments`, {
+    method: "POST",
+    body: JSON.stringify({ text }),
+  });
+}

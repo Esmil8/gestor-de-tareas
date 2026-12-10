@@ -9,6 +9,8 @@ function normalize(task) {
     ...task,
     priority: PRIORITIES.has(task.priority) ? task.priority : DEFAULT_PRIORITY,
     dueDate: typeof task.dueDate === "string" ? task.dueDate : "",
+    comments: Array.isArray(task.comments) ? task.comments : [],
+    history: Array.isArray(task.history) ? task.history : [],
   };
 }
 
