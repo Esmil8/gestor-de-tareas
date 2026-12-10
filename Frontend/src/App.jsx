@@ -464,6 +464,7 @@ export default function App() {
                 tasks={visibleTasks}
                 onEdit={setEditingTask}
                 onDelete={handleDelete}
+                onComment={handleComment}
               />
             )}
           </section>
